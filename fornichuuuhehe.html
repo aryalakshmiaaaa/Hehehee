@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>For Bubs ♥</title>
+<style>
+  body {
+    margin: 0;
+    background: #08080a;
+    color: #ff3b3b;
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+    touch-action: none;
+  }
+  canvas {
+    border: 2px solid #8b0000;
+    border-radius: 16px;
+    box-shadow: 0 0 25px rgba(220, 20, 60, 0.4);
+    max-width: 95vw;
+    max-height: 90vh;
+  }
+</style>
+</head>
+<body>
+<canvas id="game" width="380" height="600"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let phase = "game";
+let score = 0;
+const target = 7;
+
+// Stars & Shooting Star
+const stars = Array.from({ length: 65 }, () => ({
+  x: Math.random() * canvas.width,
+  y: Math.random() * canvas.height,
+  r: Math.random() * 1.8 + 0.5,
+  c: ["#ff2a2a", "#dc143c", "#ffffff", "#ff6b6b"][Math.floor(Math.random() * 4)]
+}));
+let shoot = { x: 40, y: 60 };
+
+// Player Basket & Falling Heart
+let basketX = canvas.width / 2;
+let heart = { x: Math.random() * 300 + 40, y: -20, speed: 3.2 };
+
+// Typewriter state
+const fullMsg = "I love youuu bubs\nmwhehe ♥";
+let charIndex = 0;
+let lastType = null;
+
+function resetGame() {
+  score = 0;
+  charIndex = 0;
+  lastType = null;
+  heart = { x: Math.random() * 300 + 40, y: -20, speed: 3.2 };
+  phase = "game";
+}
+
+// Touch & Mouse Controls
+function moveBasket(clientX) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  basketX = (clientX - rect.left) * scaleX;
+  basketX = Math.max(45, Math.min(canvas.width - 45, basketX));
+}
+
+canvas.addEventListener("touchmove", e => {
+  e.preventDefault();
+  if (phase === "game") moveBasket(e.touches[0].clientX);
+}, { passive: false });
+
+canvas.addEventListener("touchstart", e => {
+  if (phase === "game") {
+    moveBasket(e.touches[0].clientX);
+  } else if (charIndex >= fullMsg.length) {
+    resetGame();
+  }
+});
+
+canvas.addEventListener("mousemove", e => {
+  if (phase === "game") moveBasket(e.clientX);
+});
+
+canvas.addEventListener("click", () => {
+  if (phase === "reward" && charIndex >= fullMsg.length) {
+    resetGame();
+  }
+});
+
+function drawHeartShape(x, y, size, color, stroke) {
+  ctx.save();
+  ctx.translate(x, y + size * 0.35); // Centered vertically around y
+  ctx.beginPath();
+  ctx.moveTo(0, size * 0.3);
+  ctx.bezierCurveTo(-size, -size * 0.5, -size * 0.5, -size * 1.2, 0, -size * 0.4);
+  ctx.bezierCurveTo(size * 0.5, -size * 1.2, size, -size * 0.5, 0, size * 0.3);
+  ctx.fillStyle = color;
+  ctx.fill();
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawCircle(x, y, r, fill, stroke) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+}
+
+function drawSky() {
+  ctx.fillStyle = "#08080a";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  stars.forEach(s => drawCircle(s.x, s.y, s.r, s.c));
+
+  // Crimson Crescent Moon
+  drawCircle(60, 65, 24, "#dc143c");
+  drawCircle(70, 58, 21, "#08080a");
+
+  // Shooting star
+  ctx.strokeStyle = "#ff4d4d";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(shoot.x, shoot.y);
+  ctx.lineTo(shoot.x - 25, shoot.y - 14);
+  ctx.stroke();
+  shoot.x += 5;
+  shoot.y += 2.8;
+  if (shoot.x > canvas.width + 40) {
+    shoot.x = Math.random() * 180;
+    shoot.y = Math.random() * 120 + 20;
+  }
+}
+
+function drawBearAndReward(time) {
+  const cx = canvas.width / 2;
+  const bearDark = "#1c1c21";
+  const outline = "#8b0000";
+  const ruby = "#b22222";
+
+  // Ears
+  drawCircle(cx - 42, 275, 18, bearDark, outline);
+  drawCircle(cx - 42, 275, 9, ruby);
+  drawCircle(cx + 42, 275, 18, bearDark, outline);
+  drawCircle(cx + 42, 275, 9, ruby);
+
+  // Body & Head
+  drawCircle(cx, 420, 60, bearDark, outline);
+  drawCircle(cx, 315, 48, bearDark, outline);
+
+  // Feet
+  drawCircle(cx - 38, 470, 20, bearDark, outline);
+  drawCircle(cx - 38, 470, 10, ruby);
+  drawCircle(cx + 38, 470, 20, bearDark, outline);
+  drawCircle(cx + 38, 470, 10, ruby);
+
+  // Snout, Eyes, Nose & Blush
+  drawCircle(cx, 328, 18, "#2e2e36");
+  drawCircle(cx - 16, 308, 5, "#ffffff");
+  drawCircle(cx + 16, 308, 5, "#ffffff");
+  drawCircle(cx - 16, 308, 2.5, "#dc143c");
+  drawCircle(cx + 16, 308, 2.5, "#dc143c");
+  drawCircle(cx, 321, 5, "#ff2a2a");
+  drawCircle(cx - 28, 322, 7, ruby);
+  drawCircle(cx + 28, 322, 7, ruby);
+
+  // Heart Held by Bear
+  drawHeartShape(cx, 415, 58, "#e60026", "#ff8095");
+
+  // Paws
+  drawCircle(cx - 46, 405, 16, bearDark, outline);
+  drawCircle(cx + 46, 405, 16, bearDark, outline);
+
+  // Floating mini heart above bear
+  const bob = Math.sin(time / 250) * 5;
+  drawHeartShape(cx, 240 + bob, 16, "#ff1a40");
+
+  // Lipstick Kiss Stamp (Top Right)
+  const kx = 305, ky = 70;
+  drawCircle(kx - 12, ky, 12, "#e60026");
+  drawCircle(kx + 12, ky, 12, "#e60026");
+  drawCircle(kx, ky + 8, 15, "#ff1a40");
+  ctx.strokeStyle = "#08080a";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(kx - 20, ky + 4);
+  ctx.lineTo(kx + 20, ky + 4);
+  ctx.stroke();
+
+  ctx.fillStyle = "#ff8095";
+  ctx.font = "bold 12px Comic Sans MS";
+  ctx.textAlign = "center";
+  ctx.fillText("REWARD: 1 KISS!", kx, ky + 38);
+  ctx.fillText("*mwah!* 💋", kx, ky + 54);
+
+  // Typewriter Message
+  if (lastType === null) lastType = time;
+  if (time - lastType > 85 && charIndex < fullMsg.length) {
+    charIndex++;
+    lastType = time;
+  }
+  const lines = fullMsg.slice(0, charIndex).split("\n");
+  ctx.fillStyle = "#ff3b3b";
+  ctx.font = "bold 24px Comic Sans MS";
+  lines.forEach((line, i) => {
+    ctx.fillText(line, cx, 165 + i * 32);
+  });
+
+  if (charIndex >= fullMsg.length) {
+    ctx.fillStyle = "#ff99aa";
+    ctx.font = "13px sans-serif";
+    ctx.fillText("Tap anywhere to play again ♥", cx, 560);
+  }
+}
+
+function loop(time) {
+  drawSky();
+
+  if (phase === "game") {
+    ctx.fillStyle = "#ff4d4d";
+    ctx.font = "bold 16px Comic Sans MS";
+    ctx.textAlign = "center";
+    ctx.fillText(`Catch ${target} Hearts for a Kiss! [${score}/${target}]`, canvas.width / 2, 130);
+    ctx.font = "13px sans-serif";
+    ctx.fillStyle = "#ff99aa";
+    ctx.fillText("Slide your finger to move", canvas.width / 2, 580);
+
+    // Basket
+    ctx.fillStyle = "#dc143c";
+    ctx.fillRect(basketX - 42, 530, 84, 14);
+
+    // Falling heart
+    heart.y += heart.speed;
+    drawHeartShape(heart.x, heart.y, 24, "#ff1a40", "#ffffff");
+
+    // Catch check
+    if (heart.y > 515 && heart.y < 550 && Math.abs(heart.x - basketX) < 55) {
+      score++;
+      heart.speed += 0.35;
+      heart.y = -20;
+      heart.x = Math.random() * 300 + 40;
+      if (score >= target) phase = "reward";
+    } else if (heart.y > canvas.height + 20) {
+      heart.y = -20;
+      heart.x = Math.random() * 300 + 40;
+    }
+  } else {
+    drawBearAndReward(time);
+  }
+
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
